@@ -1,0 +1,27 @@
+.header-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.accent-container {
+    display: flex;
+    height: 50px;
+    width: 100%;
+    background-color: var(--accent-color);
+    justify-content: center;
+}
+
+.accent-line {
+    display: flex;
+    height: 3px;
+    width: 95%;
+    background-color: var(--background);
+    margin-top: 40px;
+}
+
+.header-navbar-container {
+    width: 100%;
+    height: 76px;
+    background-color: var(--primary-color);
+}
