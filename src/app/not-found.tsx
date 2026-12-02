@@ -1,4 +1,5 @@
 import Image from "next/image"
+import "../styles/not-found.css"
 
 export const metadata = {
     title: "Page Not Found",
@@ -6,10 +7,10 @@ export const metadata = {
 
 export default function NotFound() {
     return (
-        <div>
-            <h2>Page Not Found</h2>
+        <div className="not-found-container">
+            <h2 className="not-found-font">Whoops! Page not found.</h2>
             <Image
-                className=""
+                className="not-found-image"
                 src="/images/not-found-img.jpg"
                 width={300}
                 height={300}
