@@ -1,4 +1,4 @@
-export async function GET(request: Request) {
+export async function GET() {
     const message = { message: "OK"}
 
     return new Response(JSON.stringify(message), {
