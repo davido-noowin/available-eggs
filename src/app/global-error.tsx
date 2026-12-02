@@ -4,10 +4,8 @@ import { useEffect } from 'react'
 
 export default function GlobalError({
   error,
-  retry,
 }: {
   error: unknown
-  retry: () => void
 }) {
   useEffect(() => {
       // Log the error to an error reporting service
