@@ -9,8 +9,12 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Available Eggs",
+  title: {
+    template: '%s | Available Eggs',
+    default: "Available Eggs",
+  },
   description: "Application to allow farmers to submit their available eggs",
+  applicationName: "Available Eggs"
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
