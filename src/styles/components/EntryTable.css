@@ -1,0 +1,49 @@
+.entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px 3%;
+}
+
+.entry-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    background-color: var(--input-color);
+    border: 1px solid #d4d4d4;
+    border-radius: 4px;
+}
+
+.entry-card h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.entry-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.entry-section h3 {
+    margin: 0 0 4px;
+    padding: 0 0 4px;
+    width: fit-content;
+    font-size: 18px;
+    font-weight: 500;
+    border-bottom: 2px solid var(--foreground);
+}
+
+.entry-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    font-size: 16px;
+    color: var(--text-color);
+}
+
+.entry-label {
+    font-weight: 600;
+}

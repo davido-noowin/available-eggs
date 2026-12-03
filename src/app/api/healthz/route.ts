@@ -1,8 +1,17 @@
-export async function GET() {
-    const message = { message: "OK"}
+import { sql } from "drizzle-orm";
+import db from "@/db";
 
-    return new Response(JSON.stringify(message), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-    });
+export async function GET() {
+    try {
+        await Promise.race([
+            db.execute(sql`select 1`),
+            new Promise((_, reject) =>
+                setTimeout(() => reject(new Error("Database check timed out")), 3000),
+            ),
+        ]);
+        return Response.json({ message: "OK" });
+    } catch (e) {
+        console.error("Health check failed:", e);
+        return Response.json({ message: "Database unavailable" }, { status: 503 });
+    }
 }

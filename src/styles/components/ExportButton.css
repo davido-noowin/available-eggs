@@ -1,0 +1,46 @@
+.export-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 3%;
+}
+
+.export-actions button {
+    min-width: 400px;
+    height: 80px;
+    padding: 14px 48px;
+    font: inherit;
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--background);
+    background-color: var(--primary-color);
+    border: 0;
+    border-radius: 16px;
+    cursor: pointer;
+}
+
+.export-actions button:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+.export-actions button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+.export-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.export-error {
+    color: #d00000;
+}
+
+@media (max-width: 600px) {
+    .export-actions button {
+        width: 100%;
+        min-width: 0;
+    }
+}

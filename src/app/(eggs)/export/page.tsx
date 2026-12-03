@@ -1,12 +1,10 @@
-export const metadata = {
-    title: "Export",
-}
-
+"use client";
+import ExportButton from "@/components/ExportButton";
 
 export default function Export() {
     return (
         <div>
-            export page
+            <ExportButton />
         </div>
     )
 }
