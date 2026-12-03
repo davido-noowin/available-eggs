@@ -36,3 +36,43 @@
 | `end_date` | date | No | Availability end |
 | `notes` | text | No | Additional comments |
 | `created_at` | timestamp | Yes | When the record was created (defaults to now) |
+
+
+## Requirements Checklist
+
+### Form fields
+- [x] Farm name, contact (first/last name), phone/email (optional), location (address, city, state, ZIP)
+- [x] Type, Size, Grade, Pack selections
+- [x] Quantity (value + unit; unit follows the selected pack), price per dozen
+- [x] Available start/end dates (optional; end date can't be before start)
+- [x] Notes
+
+### Endpoints
+Served under `/api/...`: Next.js route handlers live under `app/api`, so this is a framework convention 
+- [x] Home page renders the form
+- [x] `POST /api/submit` saves one record (responds `201`)
+- [x] `POST /api/submit` responds with `{ id: "<uuid>" }`
+- [x] `GET /api/entries` returns all records as JSON
+- [x] `GET /api/exportcsv` returns a CSV of all records
+- [x] `GET /api/healthz` returns `200 OK` (returns `503` if the database is unreachable)
+
+### Validation
+- [x] Required: farm name, contact, location, type, size, grade, pack, quantity and unit
+- [x] Numeric fields (quantity, price per dozen) must be numbers
+- [x] Friendly, human-readable errors on the form
+
+### UI
+- [x] Entries page lists all records (sectioned cards rather than a plain grid)
+- [x] Status page with loading and error handling
+- [x] Export page with a "Export CSV" download button
+- [x] More than one entry can be created
+- [x] Data persists across restarts (PostgreSQL via Docker, Drizzle ORM)
+
+### Deliverables
+- [x] Repo with source, GitHub Actions build
+- [ ] One-command run 
+- [x] README with setup and schema
+- [ ] README setup/run steps, endpoint docs, and request → handler → storage diagram
+- [ ] Export proof (`export.csv` or a screenshot)
+- [x] At least one passing test (`npm test` — Vitest, mocked database, covers `POST /api/submit`)
+- [ ] Console logs include method/path/status
