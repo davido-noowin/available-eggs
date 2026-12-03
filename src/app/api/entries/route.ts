@@ -1,7 +1,13 @@
+import { desc } from "drizzle-orm";
+import db from "@/db";
+import { form } from "@/db/schema";
+
 export async function GET() {
-    // TODO call the database return all records as JSON
-    return new Response('ok-json', {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-    });
+    try {
+        const rows = await db.select().from(form).orderBy(desc(form.createdAt));
+        return Response.json(rows);
+    } catch (e) {
+        console.error("Failed to fetch entries:", e);
+        return Response.json({ error: "Failed to fetch entries" }, { status: 500 });
+    }
 }

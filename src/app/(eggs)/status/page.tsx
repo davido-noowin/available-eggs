@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react';
+import '../../../styles/pages/Status.css';
 
 type Status = {
     message: string,
@@ -12,8 +13,11 @@ export default function Status() {
     useEffect(() => {
         async function loadData() {
             try {
-                const res = await fetch('/api/healthz')
+                const res = await fetch('/api/healthz', {
+                    signal: AbortSignal.timeout(5000),
+                });
                 setStatus(res.status);
+
                 const result = await res.json();
                 console.log(result);
                 setData(result);
@@ -27,10 +31,9 @@ export default function Status() {
     }, []);
 
     return (
-        <div>
-            status page
-            {data?.message}
-            {status}
+        <div className="status-container">
+            <p className="status-text">Status:{data?.message}</p>
+            <p className="status-text">{status}</p>
         </div>
     )
 }
