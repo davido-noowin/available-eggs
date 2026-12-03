@@ -1,0 +1,23 @@
+CREATE TABLE "form" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"farm_name" varchar(255) NOT NULL,
+	"first_name" varchar(255) NOT NULL,
+	"last_name" varchar(255) NOT NULL,
+	"email" varchar(255),
+	"phone_number" varchar(255),
+	"address_line_1" varchar(255) NOT NULL,
+	"address_line_2" varchar(255),
+	"city" varchar(255) NOT NULL,
+	"state" varchar(255) NOT NULL,
+	"postal_code" varchar(255) NOT NULL,
+	"egg_size" varchar(255) NOT NULL,
+	"egg_grade" varchar(255) NOT NULL,
+	"egg_pack" varchar(255) NOT NULL,
+	"quantity" integer NOT NULL,
+	"quantity_unit" varchar(255) NOT NULL,
+	"price_per_dozen" numeric(10, 2),
+	"start_date" date,
+	"end_date" date,
+	"notes" text,
+	"created_at" timestamp DEFAULT now() NOT NULL
+);

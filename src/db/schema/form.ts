@@ -8,6 +8,8 @@ import {
     date,
     decimal,
 } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
 
 export const form = pgTable("form", {
     id: uuid("id").primaryKey().defaultRandom().notNull(),
@@ -21,6 +23,7 @@ export const form = pgTable("form", {
     city: varchar("city", { length: 255 }).notNull(),
     state: varchar("state", { length: 255 }).notNull(),
     postalCode: varchar("postal_code", { length: 255 }).notNull(),
+    eggType: varchar("egg_type", { length: 255 }).notNull(),
     eggSize: varchar("egg_size", { length: 255 }).notNull(),
     eggGrade: varchar("egg_grade", { length: 255 }).notNull(),
     eggPack: varchar("egg_pack", { length: 255 }).notNull(),
@@ -30,5 +33,8 @@ export const form = pgTable("form", {
     startDate: date("start_date"),
     endDate: date("end_date"),
     notes: text("notes"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at", {mode: "string"}).defaultNow().notNull(),
 });
+
+export const formSchema = createInsertSchema(form);
+export type FormSchema = z.infer<typeof formSchema>;
