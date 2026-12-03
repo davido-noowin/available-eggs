@@ -1,5 +1,4 @@
 import Image from "next/image"
-import "../styles/not-found.css"
 
 export const metadata = {
     title: "Page Not Found",
