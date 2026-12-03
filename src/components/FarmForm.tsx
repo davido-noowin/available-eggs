@@ -78,6 +78,50 @@ function Field({ label, required, error, className, children }: {
     );
 }
 
+// Compact dropdown anchored directly under the input (replaces the native datalist popup).
+function StateCombobox({ reg, value, onPick }: {
+    reg: UseFormRegisterReturn;
+    value: string;
+    onPick: (code: string) => void;
+}) {
+    const [open, setOpen] = useState(false);
+    const q = value.trim().toLowerCase();
+    const matches = US_STATES.filter(
+        (s) => !q || s.code.toLowerCase().startsWith(q) || s.name.toLowerCase().includes(q),
+    );
+    return (
+        <div className="combo">
+            <input
+                type="text"
+                maxLength={2}
+                autoComplete="off"
+                {...reg}
+                onFocus={() => setOpen(true)}
+                onBlur={(e) => { reg.onBlur(e); setOpen(false); }}
+                onChange={(e) => { reg.onChange(e); setOpen(true); }}
+            />
+            {open && matches.length > 0 && (
+                <ul className="combo-list" role="listbox">
+                    {matches.map((s) => (
+                        <li
+                            key={s.code}
+                            role="option"
+                            aria-selected={s.code === value}
+                            onMouseDown={(e) => {
+                                e.preventDefault();
+                                onPick(s.code);
+                                setOpen(false);
+                            }}
+                        >
+                            <strong>{s.code}</strong> {s.name}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
 export default function FarmForm() {
     const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
     const {
@@ -94,6 +138,8 @@ export default function FarmForm() {
     });
 
     // The unit always follows the selected pack.
+    const stateValue = useWatch({ control, name: "state" });
+    const startDate = useWatch({ control, name: "startDate" });
     const pack = useWatch({ control, name: "eggPack" });
     useEffect(() => {
         const unit = unitForPack(pack);
@@ -165,18 +211,11 @@ export default function FarmForm() {
                         <input type="text" {...register("city")} />
                     </Field>
                     <Field label="State" required error={msg("state")} className="field-narrow">
-                        <input
-                            type="text"
-                            list="state-options"
-                            maxLength={2}
-                            autoComplete="off"
-                            {...register("state", { setValueAs: (v: string) => v.toUpperCase() })}
+                        <StateCombobox
+                            reg={register("state", { setValueAs: (v: string) => v.toUpperCase() })}
+                            value={stateValue ?? ""}
+                            onPick={(code) => setValue("state", code, { shouldValidate: true })}
                         />
-                        <datalist id="state-options">
-                            {US_STATES.map((s) => (
-                                <option key={s.code} value={s.code}>{s.name}</option>
-                            ))}
-                        </datalist>
                     </Field>
                     <Field label="Zipcode" required error={msg("postalCode")} className="field-narrow">
                         <input type="text" inputMode="numeric" {...register("postalCode")} />
@@ -222,7 +261,7 @@ export default function FarmForm() {
                         <input type="date" {...register("startDate")} />
                     </Field>
                     <Field label="End Date" error={msg("endDate")}>
-                        <input type="date" {...register("endDate")} />
+                        <input type="date" min={startDate || undefined} {...register("endDate")} />
                     </Field>
                 </div>
             </section>
