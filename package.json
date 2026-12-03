@@ -11,7 +11,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:update": "npm run db:generate && npm run db:migrate",
-    "test": "vitest run"
+    "test": "vitest run",
+    "app": "docker compose up -d --wait && npm run db:migrate && npm run build && npm start"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

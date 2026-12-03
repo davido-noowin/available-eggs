@@ -1,11 +1,54 @@
 # Available Eggs
 
 ## Prerequisites
-- Docker
-- Node
+- [Node.js](https://nodejs.org/) 22 or newer (CI uses Node 22) and npm
+- [Docker](https://www.docker.com/) with Docker Compose (runs the PostgreSQL database)
 
-## PostgreSQL with Docker
-`docker compose up -d`
+## Setup
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+2. **Create your environment file** by copying the example (the defaults match the Docker database below)
+   ```bash
+   cp .env.example .env
+   ```
+   On Windows PowerShell: `Copy-Item .env.example .env`
+
+3. **Start PostgreSQL with Docker** (listens on port 5432; data persists in the `pgdata` volume)
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Create the database tables** by running the migrations
+   ```bash
+   npm run db:migrate
+   ```
+
+5. **Start the app**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
+
+### One command
+Once `.env` and dependencies are set up (steps 1-2), this starts the database, applies migrations, builds the app and serves it at [http://localhost:3000](http://localhost:3000):
+```bash
+npm run app
+```
+
+### Other commands
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Run the tests (Vitest) |
+| `npm run lint` | Lint the code |
+| `npm run typecheck` | Type-check with TypeScript |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run db:update` | Generate and apply a migration after changing the schema |
+| `docker compose down` | Stop the database (add `-v` to also delete its data) |
 
 ## Database Schema
 *I am assuming that available farms are only located in the US*
@@ -70,9 +113,10 @@ Served under `/api/...`: Next.js route handlers live under `app/api`, so this is
 
 ### Deliverables
 - [x] Repo with source, GitHub Actions build
-- [ ] One-command run 
+- [x] One-command run 
 - [x] README with setup and schema
-- [ ] README setup/run steps, endpoint docs, and request → handler → storage diagram
-- [ ] Export proof (`export.csv` or a screenshot)
+- [x] README setup/run steps
+- [ ] README endpoint docs and request → handler → storage diagram
+- [x] Export proof: [`eggs-2026-12-03.csv`](public/eggs-2026-12-03.csv) (downloaded from `GET /api/exportcsv`)
 - [x] At least one passing test (`npm test` — Vitest, mocked database, covers `POST /api/submit`)
 - [ ] Console logs include method/path/status

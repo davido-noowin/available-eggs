@@ -20,6 +20,7 @@ async function main() {
 
 main().catch((error) => {
     console.error("Error during migration:", error);
+    process.exitCode = 1;
 }).finally(async () => {
     await pool.end();
 });
