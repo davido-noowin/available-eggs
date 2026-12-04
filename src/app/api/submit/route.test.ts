@@ -28,7 +28,7 @@ const validBody = {
     eggType: "Organic",
     eggSize: "Large",
     eggGrade: "AA",
-    eggPack: "12 Count Carton",
+    eggPack: "12ct_carton",
     quantity: 10,
     quantityUnit: "Cartons",
     pricePerDozen: "4.50",
@@ -93,6 +93,32 @@ describe("POST /api/submit", () => {
         expect(errors.quantity).toBeDefined();
         expect(errors.pricePerDozen).toBeDefined();
         expect(insert).not.toHaveBeenCalled();
+    });
+
+    it("accepts a numeric quantity or price sent as a string", async () => {
+        const res = await post({ ...validBody, quantity: "10", pricePerDozen: 4.5 });
+        expect(res.status).toBe(201);
+        expect(values).toHaveBeenCalledWith(
+            expect.objectContaining({ quantity: 10, pricePerDozen: "4.5" }),
+        );
+    });
+
+    it("stores the spec's enum identifiers", async () => {
+        await post({ ...validBody, eggType: "PastureRaised", eggPack: "30dozen_case", quantityUnit: "Cases" });
+        expect(values).toHaveBeenCalledWith(
+            expect.objectContaining({ eggType: "PastureRaised", eggPack: "30dozen_case" }),
+        );
+    });
+
+    it("reports missing fields in plain language, with no raw Zod wording", async () => {
+        const res = await post({});
+        expect(res.status).toBe(400);
+        const { errors } = await res.json();
+        const all = Object.values(errors).flat().join(" | ");
+        expect(all).not.toMatch(/expected|received|invalid input|invalid_type/i);
+        expect(errors.farmName).toContain("Enter the farm name");
+        expect(errors.eggType).toContain("Select a type");
+        expect(errors.quantity).toContain("Enter a quantity as a number");
     });
 
     it("returns 400 when the end date is before the start date", async () => {

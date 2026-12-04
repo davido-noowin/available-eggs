@@ -6,6 +6,8 @@ const pool = new Pool({
     connectionString: env.DATABASE_URL,
 });
 
-const db = drizzle(pool, {logger: true});
+// Query logging is a development aid only: in production it would print every
+// bound parameter, including submitters' emails and phone numbers.
+const db = drizzle(pool, { logger: process.env.NODE_ENV !== "production" });
 
 export default db;

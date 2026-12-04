@@ -11,11 +11,14 @@ import {
     EGG_GRADES,
     PACKS,
     US_STATES,
+    type Option,
+    type SubmitInput,
     type SubmitValues,
 } from "@/lib/validation/form";
 import "../styles/components/FarmForm.css";
 
-type FormValues = SubmitValues;
+// Fields hold the raw input type; the resolver hands onSubmit the parsed output.
+type FormValues = SubmitInput;
 
 const emptyValues = {
     farmName: "",
@@ -37,7 +40,7 @@ const emptyValues = {
 
 function Radios({ legend, options, reg, error }: {
     legend: string;
-    options: readonly string[];
+    options: readonly Option[];
     reg: UseFormRegisterReturn;
     error?: string;
 }) {
@@ -46,9 +49,9 @@ function Radios({ legend, options, reg, error }: {
             <legend>{legend} <span className="required" aria-hidden>*</span></legend>
             <div className="radio-options">
                 {options.map((opt) => (
-                    <label key={opt} className="radio-pill">
-                        <input type="radio" value={opt} {...reg} />
-                        <span className="radio-text">{opt}</span>
+                    <label key={opt.value} className="radio-pill">
+                        <input type="radio" value={opt.value} {...reg} />
+                        <span className="radio-text">{opt.label}</span>
                     </label>
                 ))}
             </div>
@@ -132,7 +135,7 @@ export default function FarmForm() {
         setError,
         reset,
         formState: { errors, isSubmitting },
-    } = useForm<FormValues>({
+    } = useForm<FormValues, unknown, SubmitValues>({
         resolver: zodResolver(submitSchema),
         defaultValues: emptyValues,
     });
@@ -146,7 +149,7 @@ export default function FarmForm() {
         if (unit) setValue("quantityUnit", unit, { shouldValidate: true });
     }, [pack, setValue]);
 
-    const onSubmit = async (values: FormValues) => {
+    const onSubmit = async (values: SubmitValues) => {
         setStatus("idle");
         try {
             const res = await fetch("/api/submit", {
@@ -236,7 +239,7 @@ export default function FarmForm() {
             </section>
 
             <section className="form-section">
-                <Radios legend="Pack" options={PACKS.map((p) => p.value)} reg={register("eggPack")} error={errors.eggPack?.message} />
+                <Radios legend="Pack" options={PACKS} reg={register("eggPack")} error={errors.eggPack?.message} />
             </section>
 
             <section className="form-section">

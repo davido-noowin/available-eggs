@@ -1,4 +1,11 @@
 import { FormSchema } from "@/db/schema/form";
+import {
+  labelFor,
+  EGG_TYPES,
+  EGG_SIZES,
+  EGG_GRADES,
+  PACKS,
+} from "@/lib/validation/form";
 import "../styles/components/EntryTable.css";
 
 type Props = {
@@ -81,10 +88,10 @@ export default function EntryTable({ data }: Props) {
           <section className="entry-section">
             <h3>Eggs</h3>
             <div className="entry-line">
-              <Item label="Type" value={e.eggType} />
-              <Item label="Size" value={e.eggSize} />
-              <Item label="Grade" value={e.eggGrade} />
-              <Item label="Pack" value={e.eggPack} />
+              <Item label="Type" value={labelFor(EGG_TYPES, e.eggType)} />
+              <Item label="Size" value={labelFor(EGG_SIZES, e.eggSize)} />
+              <Item label="Grade" value={labelFor(EGG_GRADES, e.eggGrade)} />
+              <Item label="Pack" value={labelFor(PACKS, e.eggPack)} />
             </div>
             <div className="entry-line">
               <Item label="Quantity" value={e.quantity} />

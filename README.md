@@ -60,7 +60,7 @@ npm run app
 | Forms | React Hook Form with Zod resolvers |
 | Validation | Zod (shared between client and server) |
 | Database | PostgreSQL 17 (Docker) |
-| ORM / Migrations | Drizzle ORM, Drizzle Kit, drizzle-zod **I chose this because of end-to-end TypeScript type safety and automated schema migrations* |
+| ORM / Migrations | Drizzle ORM, Drizzle Kit, drizzle-zod *I chose this because of end-to-end TypeScript type safety and automated schema migrations* |
 | Testing | Vitest |
 | Linting | ESLint (eslint-config-next, typescript-eslint, eslint-plugin-drizzle) |
 
@@ -87,6 +87,32 @@ Every `/api` route is wrapped in `withLogging`, which logs the method, path and 
 - **`GET /api/exportcsv`**: same query as entries → build a CSV (values quoted, leading `=`, `+`, `-`, `@` neutralized so spreadsheets don't run them as formulas) → respond with a download header.
 - **`GET /api/healthz`**: run `select 1` against Postgres, racing a 3-second timeout → `200`, or `503` on failure or timeout.
 
+## Decisions and Trade-offs
+
+**Entries are cards, not a grid.** 
+`/entries` renders each record as a card with the fields grouped under Contact, Location
+and Eggs headings. It is still one record per block, listed newest first, and
+`GET /api/entries` returns the same data as a flat JSON array if you want to grid it.
+yourself. I think this is a more presentable UI, but it trades off single-line readability.
+
+**Routes live under `/api/`.** Next.js App Router reserves `app/api` for route handlers, so I followed Next.js conventions. The paths are `/api/submit`, `/api/entries`, `/api/exportcsv`
+and `/api/healthz`.
+
+**Validation is one Zod schema, shared.** The same `submitSchema` backs the browser form
+and the route handler, so the client cannot talk the server into accepting something it
+would reject. The schema accepts a quantity or price sent as either a number or a numeric
+string, so hand-written requests behave the same as the form.
+
+**`/healthz` checks the database.** It runs `select 1` rather than returning a bare `200`,
+because an app that cannot reach Postgres is not healthy in any useful sense. That means it
+answers `503` when the database is down, which is deliberate.
+
+**Not included:** authentication, rate limiting, pagination on `/entries`, and an
+integration test against a real database. The test suite mocks Drizzle so it runs in CI
+without a Postgres service; the trade-off is that the SQL itself is only exercised by
+running the app. The `.env.example` password is a local Docker default and is committed on
+purpose so the project starts with one command.
+
 ## Database Schema
 
 *I am assuming that available farms are only located in the US*
@@ -106,10 +132,10 @@ Every `/api` route is wrapped in `withLogging`, which logs the method, path and 
 | `city` | varchar | Yes | City |
 | `state` | varchar | Yes | State |
 | `postal_code` | varchar | Yes | ZIP / postal code |
-| `egg_type` | varchar | Yes | Production type (e.g. Cage Free, Organic) |
-| `egg_size` | varchar | Yes | Egg size (e.g. Large) |
-| `egg_grade` | varchar | Yes | Egg grade (e.g. AA) |
-| `egg_pack` | varchar | Yes | Packaging type (e.g. 12 count carton) |
+| `egg_type` | varchar | Yes | `Conventional`, `CageFree`, `FreeRange`, `Organic`, `PastureRaised` |
+| `egg_size` | varchar | Yes | `Medium`, `Large`, `XLarge`, `Jumbo` |
+| `egg_grade` | varchar | Yes | `AA`, `A`, `B` |
+| `egg_pack` | varchar | Yes | `12ct_carton`, `18ct_carton`, `24ct_tray`, `30dozen_case`, `Liquid_30lb` |
 | `quantity` | integer | Yes | Amount of eggs available |
 | `quantity_unit` | varchar | Yes | Unit for the quantity (follows pack, e.g. Cartons) |
 | `price_per_dozen` | decimal | No | Asking price per dozen |
@@ -143,7 +169,7 @@ Served under `/api/...`: Next.js route handlers live under `app/api`, so this is
 - [x] Friendly, human-readable errors on the form
 
 ### UI
-- [x] Entries page lists all records (sectioned cards rather than a plain grid)
+- [x] Entries page lists all records (sectioned cards rather than a plain grid — see [Decisions and Trade-offs](#decisions-and-trade-offs))
 - [x] Status page with loading and error handling
 - [x] Export page with a "Export CSV" download button
 - [x] More than one entry can be created
@@ -155,6 +181,6 @@ Served under `/api/...`: Next.js route handlers live under `app/api`, so this is
 - [x] README with setup and schema
 - [x] README setup/run steps
 - [x] README endpoint docs and request → handler → storage diagram
-- [x] Export proof: [`eggs-2026-12-03.csv`](public/eggs-2026-12-03.csv) (downloaded from `GET /api/exportcsv`)
+- [x] Export proof: [`eggs-2026-12-04.csv`](public/eggs-2026-12-04.csv) (downloaded from `GET /api/exportcsv`)
 - [x] At least one passing test (`npm test` — Vitest, mocked database, covers `POST /api/submit`)
 - [x] Console logs include method/path/status
