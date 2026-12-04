@@ -92,8 +92,7 @@ Every `/api` route is wrapped in `withLogging`, which logs the method, path and 
 **Entries are cards, not a grid.** 
 `/entries` renders each record as a card with the fields grouped under Contact, Location
 and Eggs headings. It is still one record per block, listed newest first, and
-`GET /api/entries` returns the same data as a flat JSON array if you want to grid it.
-yourself. I think this is a more presentable UI, but it trades off single-line readability.
+`GET /api/entries` returns the same data as a flat JSON array if you want to grid it yourself. I think this is a more presentable UI, but it trades off single-line readability.
 
 **Routes live under `/api/`.** Next.js App Router reserves `app/api` for route handlers, so I followed Next.js conventions. The paths are `/api/submit`, `/api/entries`, `/api/exportcsv`
 and `/api/healthz`.
