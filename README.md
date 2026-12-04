@@ -50,7 +50,45 @@ npm run app
 | `npm run db:update` | Generate and apply a migration after changing the schema |
 | `docker compose down` | Stop the database (add `-v` to also delete its data) |
 
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router) with React 19 |
+| Language | TypeScript |
+| Styling | Plain CSS |
+| Forms | React Hook Form with Zod resolvers |
+| Validation | Zod (shared between client and server) |
+| Database | PostgreSQL 17 (Docker) |
+| ORM / Migrations | Drizzle ORM, Drizzle Kit, drizzle-zod **I chose this because of end-to-end TypeScript type safety and automated schema migrations* |
+| Testing | Vitest |
+| Linting | ESLint (eslint-config-next, typescript-eslint, eslint-plugin-drizzle) |
+
+## Diagram
+
+![Available Eggs web app diagram](public/images/diagram.jpg)
+
+## API Endpoints
+| Method | Path | Description | Status codes |
+| --- | --- | --- | --- |
+| `GET` | `/` | Home page; renders the farm submission form | `200` |
+| `POST` | `/api/submit` | Validates and saves one submission; returns `{ "id": "<uuid>" }` | `201` created, `400` invalid JSON or validation errors, `500` save failed |
+| `GET` | `/api/entries` | Returns all submissions as a JSON array, newest first | `200`, `500` |
+| `GET` | `/api/exportcsv` | Downloads all submissions as `eggs-YYYY-MM-DD.csv`, newest first | `200`, `500` |
+| `GET` | `/api/healthz` | Health check; returns `{ "message": "OK" }` if the database responds within 3 seconds (the `/status` page calls this) | `200`, `503` database unavailable |
+
+### Request flow
+
+Every `/api` route is wrapped in `withLogging`, which logs the method, path and status of each response in production (`next dev` already logs requests itself).
+
+- **`/`**: the form validates in the browser (React Hook Form + Zod), then sends its values to `POST /api/submit`.
+- **`POST /api/submit`**: parse JSON → validate with the shared Zod schema → normalize (trim, empty optionals become `NULL`, lowercase email, digits-only phone, uppercase state) → insert into the `form` table via Drizzle → return the new `id`.
+- **`GET /api/entries`**: select every row from `form` ordered by `created_at` descending → return JSON.
+- **`GET /api/exportcsv`**: same query as entries → build a CSV (values quoted, leading `=`, `+`, `-`, `@` neutralized so spreadsheets don't run them as formulas) → respond with a download header.
+- **`GET /api/healthz`**: run `select 1` against Postgres, racing a 3-second timeout → `200`, or `503` on failure or timeout.
+
 ## Database Schema
+
 *I am assuming that available farms are only located in the US*
 
 ### `form`
@@ -116,7 +154,7 @@ Served under `/api/...`: Next.js route handlers live under `app/api`, so this is
 - [x] One-command run 
 - [x] README with setup and schema
 - [x] README setup/run steps
-- [ ] README endpoint docs and request → handler → storage diagram
+- [x] README endpoint docs and request → handler → storage diagram
 - [x] Export proof: [`eggs-2026-12-03.csv`](public/eggs-2026-12-03.csv) (downloaded from `GET /api/exportcsv`)
 - [x] At least one passing test (`npm test` — Vitest, mocked database, covers `POST /api/submit`)
-- [ ] Console logs include method/path/status
+- [x] Console logs include method/path/status

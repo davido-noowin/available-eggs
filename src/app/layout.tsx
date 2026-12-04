@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${plusJakartaSans.variable}`}
     >
-      <body className="min-h-full flex flex-col">
+      <body>
         <Header />
         {children}
       </body>
