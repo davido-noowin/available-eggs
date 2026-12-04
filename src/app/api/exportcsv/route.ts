@@ -1,3 +1,4 @@
+import { withLogging } from "@/lib/withLogging";
 import { desc, getTableColumns } from "drizzle-orm";
 import db from "@/db";
 import { form } from "@/db/schema";
@@ -10,7 +11,7 @@ function cell(value: unknown): string {
     return `"${s.replace(/"/g, '""')}"`;
 }
 
-export async function GET() {
+export const GET = withLogging(async () => {
     try {
         const rows = await db.select().from(form).orderBy(desc(form.createdAt));
         const keys = Object.keys(getTableColumns(form)) as (keyof typeof form.$inferSelect)[];
@@ -19,7 +20,7 @@ export async function GET() {
             keys.map(cell).join(","),
             ...rows.map((row) => keys.map((k) => cell(row[k])).join(",")),
         ];
-        const csv = "﻿" + lines.join("\r\n") + "\r\n";
+        const csv = "\uFEFF" + lines.join("\r\n") + "\r\n";
 
         const date = new Date().toISOString().slice(0, 10);
         return new Response(csv, {
@@ -33,4 +34,4 @@ export async function GET() {
         console.error("Failed to export entries:", e);
         return Response.json({ error: "Failed to export entries" }, { status: 500 });
     }
-}
+});

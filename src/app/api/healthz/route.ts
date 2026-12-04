@@ -1,7 +1,8 @@
+import { withLogging } from "@/lib/withLogging";
 import { sql } from "drizzle-orm";
 import db from "@/db";
 
-export async function GET() {
+export const GET = withLogging(async () => {
     try {
         await Promise.race([
             db.execute(sql`select 1`),
@@ -14,4 +15,4 @@ export async function GET() {
         console.error("Health check failed:", e);
         return Response.json({ message: "Database unavailable" }, { status: 503 });
     }
-}
+});

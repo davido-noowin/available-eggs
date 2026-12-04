@@ -1,3 +1,4 @@
+import { withLogging } from "@/lib/withLogging";
 import { z } from "zod";
 import db from "@/db";
 import { form } from "@/db/schema";
@@ -12,7 +13,7 @@ const json = (body: unknown, status: number) =>
 // Empty optional strings become null so the database stores NULL, not "".
 const orNull = (v?: string | null) => (v && v.trim() !== "" ? v.trim() : null);
 
-export async function POST(req: Request) {
+export const POST = withLogging(async (req: Request) => {
     let body: unknown;
     try {
         body = await req.json();
@@ -47,4 +48,4 @@ export async function POST(req: Request) {
         console.error("Failed to insert form:", e);
         return json({ error: "Failed to save submission" }, 500);
     }
-}
+});
