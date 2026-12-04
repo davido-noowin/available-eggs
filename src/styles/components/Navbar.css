@@ -36,5 +36,6 @@ span {
     display: flex;
     justify-content: space-evenly;
     width: fit-content;
-    gap: 400px;
+    flex-wrap: nowrap;
+    gap: clamp(50px, 25vw, 300px);
 }
