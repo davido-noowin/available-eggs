@@ -36,7 +36,7 @@
 ### One command
 Once `.env` and dependencies are set up, this starts the database, applies migrations, builds the app and serves it at [http://localhost:3000](http://localhost:3000):
 ```bash
-npm run app
+npm start
 ```
 
 ### Other commands
@@ -146,7 +146,7 @@ purpose so the project starts with one command.
 - [x] Notes
 
 ### Endpoints
-- [x] Home page renders the form
+- [x] `GET /` Home page renders the form
 - [x] `POST /api/submit` saves one record (responds `201`)
 - [x] `POST /api/submit` responds with `{ id: "<uuid>" }`
 - [x] `GET /api/entries` returns all records as JSON

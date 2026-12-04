@@ -5,14 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "docker compose up -d --wait && npm run db:migrate && npm run build && next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:update": "npm run db:generate && npm run db:migrate",
-    "test": "vitest run",
-    "app": "docker compose up -d --wait && npm run db:migrate && npm run build && npm start"
+    "test": "vitest run"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
